@@ -4,7 +4,11 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 enum ExternalPolicy {
     AllowOnly(&'static [&'static str]),
-    Forbid(&'static [&'static str]),
+    ForbidTransitive(&'static [&'static str]),
+    ForbidDirect {
+        direct: &'static [&'static str],
+        transitive: &'static [&'static str],
+    },
     Unrestricted,
 }
 
@@ -20,10 +24,11 @@ const PURE_DEPS: &[&str] = &[
     "serde_json",
     "thiserror",
     "thiserror-impl",
-    "specta",
-    "specta-macros",
-    "specta-typescript",
-    "tauri-specta",
+    "tracing",
+    "tracing-core",
+    "tracing-attributes",
+    "pin-project-lite",
+    "once_cell",
     "proc-macro2",
     "quote",
     "syn",
@@ -75,12 +80,20 @@ pub fn run() -> Result<()> {
         };
 
         for dep in &pkg.dependencies {
-            if workspace_names.contains(dep.name.as_str())
-                && !rule.allowed_internal.contains(&dep.name.as_str())
+            let dep_name = dep.name.as_str();
+            if workspace_names.contains(dep_name) {
+                if !rule.allowed_internal.contains(&dep_name) {
+                    violations.push(format!(
+                        "layer violation: {} must not depend on {}",
+                        pkg.name, dep_name
+                    ));
+                }
+            } else if let ExternalPolicy::ForbidDirect { direct, .. } = rule.external
+                && direct.contains(&dep_name)
             {
                 violations.push(format!(
-                    "layer violation: {} must not depend on {}",
-                    pkg.name, dep.name
+                    "direct dependency forbidden: {} must not directly depend on {}",
+                    pkg.name, dep_name
                 ));
             }
         }
@@ -103,7 +116,12 @@ pub fn run() -> Result<()> {
                 if !workspace_names.contains(dep_name) {
                     let broken = match rule.external {
                         ExternalPolicy::AllowOnly(allowed) => !allowed.contains(&dep_name),
-                        ExternalPolicy::Forbid(forbidden) => forbidden.contains(&dep_name),
+                        ExternalPolicy::ForbidTransitive(forbidden) => {
+                            forbidden.contains(&dep_name)
+                        }
+                        ExternalPolicy::ForbidDirect { transitive, .. } => {
+                            transitive.contains(&dep_name)
+                        }
                         ExternalPolicy::Unrestricted => false,
                     };
 
@@ -152,11 +170,11 @@ fn rule_for(crate_name: &str) -> Option<Rule> {
         }),
         "median-engine" => Some(Rule {
             allowed_internal: &["median-domain", "median-protocol"],
-            external: ExternalPolicy::Forbid(IO_AND_UI_FORBIDDEN),
+            external: ExternalPolicy::ForbidTransitive(IO_AND_UI_FORBIDDEN),
         }),
         "median-storage" | "median-market" | "median-ocr" | "median-game" => Some(Rule {
             allowed_internal: &["median-domain", "median-protocol"],
-            external: ExternalPolicy::Forbid(&["tauri"]),
+            external: ExternalPolicy::ForbidTransitive(&["tauri"]),
         }),
         "median-app" => Some(Rule {
             allowed_internal: &[
@@ -168,21 +186,21 @@ fn rule_for(crate_name: &str) -> Option<Rule> {
                 "median-ocr",
                 "median-game",
             ],
-            external: ExternalPolicy::Forbid(&["tauri", "rusqlite", "windows", "windows-sys"]),
+            external: ExternalPolicy::ForbidDirect {
+                direct: &["tauri", "rusqlite", "windows", "windows-sys"],
+                transitive: &["tauri", "rusqlite", "ort"],
+            },
         }),
-        "tauri" => Some(Rule {
+        "median-tauri" => Some(Rule {
             allowed_internal: &["median-protocol", "median-app", "median-domain"],
-            external: ExternalPolicy::Forbid(&[
-                "rusqlite",
-                "reqwest",
-                "windows",
-                "windows-sys",
-                "ort",
-            ]),
+            external: ExternalPolicy::ForbidDirect {
+                direct: &["rusqlite", "reqwest", "windows", "windows-sys", "ort"],
+                transitive: &["rusqlite", "ort"],
+            },
         }),
         "window" => Some(Rule {
             allowed_internal: &["median-protocol", "median-app", "median-domain"],
-            external: ExternalPolicy::Forbid(&["tauri"]),
+            external: ExternalPolicy::ForbidTransitive(&["tauri", "rusqlite"]),
         }),
         _ => None,
     }

@@ -1,14 +1,24 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+use median_app::paths::AppPaths;
+use median_app::telemetry;
+use tauri::{WebviewUrl, WebviewWindowBuilder};
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+pub fn run() {
+    let paths = AppPaths::resolve().expect("failed to resolve Median directories");
+    let (_telemetry_guard, _replay) =
+        telemetry::init(&paths, env!("CARGO_PKG_VERSION")).expect("failed to init telemetry");
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
+    tracing::info!(root = %&paths.root.display(), "median host initialized");
+
+    let webview_dir = paths.webview.clone();
+
+    tauri::Builder::default()
+        .setup(move |app| {
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+                .title("Median")
+                .data_directory(webview_dir)
+                .build()?;
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
 }

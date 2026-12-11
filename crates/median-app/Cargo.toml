@@ -6,3 +6,11 @@ license.workspace = true
 version.workspace = true
 
 [dependencies]
+median-protocol.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-appender = "0.2"
+tracing-panic = "0.1"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
+directories = "6"

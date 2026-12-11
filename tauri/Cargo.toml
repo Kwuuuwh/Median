@@ -1,8 +1,15 @@
 [package]
-name = "tauri"
+name = "median-tauri"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 version.workspace = true
 
+[build-dependencies]
+tauri-build = { version = "2" }
+
 [dependencies]
+median-app.workspace = true
+tracing.workspace = true
+serde_json.workspace = true
+tauri = "2.13.0"
