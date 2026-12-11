@@ -1,0 +1,8 @@
+[package]
+name = "median-game"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+version.workspace = true
+
+[dependencies]

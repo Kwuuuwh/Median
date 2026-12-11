@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/median-app",
+    "crates/median-domain",
+    "crates/median-engine",
+    "crates/median-game",
+    "crates/median-market",
+    "crates/median-ocr",
+    "crates/median-protocol",
+    "crates/median-storage",
+    "crates/xtask",
+    "tauri",
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+version = "0.1.0"
+
+[workspace.dependencies]
+median-domain = { path = "crates/median-domain" }
+median-protocol = { path = "crates/median-protocol" }
+median-engine = { path = "crates/median-engine" }
+median-storage = { path = "crates/median-storage" }
+median-market = { path = "crates/median-market" }
+median-game = { path = "crates/median-game" }
+median-ocr = { path = "crates/median-ocr" }
+median-app = { path = "crates/median-app" }
