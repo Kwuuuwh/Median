@@ -28,3 +28,6 @@ median-market = { path = "crates/median-market" }
 median-game = { path = "crates/median-game" }
 median-ocr = { path = "crates/median-ocr" }
 median-app = { path = "crates/median-app" }
+
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
