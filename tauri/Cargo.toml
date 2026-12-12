@@ -6,10 +6,10 @@ license.workspace = true
 version.workspace = true
 
 [build-dependencies]
-tauri-build = { version = "2" }
+tauri-build = { version = "2", features = [] }
 
 [dependencies]
 median-app.workspace = true
 tracing.workspace = true
 serde_json.workspace = true
-tauri = "2.13.0"
+tauri = { version = "2.13.0", features = [] }
