@@ -1,0 +1,118 @@
+@import "tailwindcss";
+@import "@fontsource-variable/onest";
+
+:root,
+.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #121215;
+  --popover: #18181b;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --destructive: #ef4444;
+  --border: rgba(255, 255, 255, 0.08);
+  --radius: 0.5rem;
+
+  /* Amber — базовый акцент; data-accent перекрашивает */
+  --primary: #f59e0b;
+  --primary-foreground: #09090b;
+  --accent: rgba(245, 158, 11, 0.14);
+  --accent-border: rgba(245, 158, 11, 0.35);
+  --ring: #f59e0b;
+  --surface-hover: #27272a;
+}
+
+:root[data-surface="slate"] {
+  --background: #060911;
+  --card: #0d1322;
+  --popover: #141c2f;
+  --muted: #141c2f;
+  --surface-hover: #1e293b;
+}
+
+:root[data-surface="void"] {
+  --background: #000000;
+  --card: #08080a;
+  --popover: #101014;
+  --muted: #101014;
+  --surface-hover: #1a1a20;
+}
+
+:root[data-accent="gold"] {
+  --primary: #d4af37;
+  --ring: #d4af37;
+  --accent: rgba(212, 175, 55, 0.15);
+  --accent-border: rgba(212, 175, 55, 0.38);
+}
+
+:root[data-accent="cyan"] {
+  --primary: #06b6d4;
+  --ring: #06b6d4;
+  --accent: rgba(6, 182, 212, 0.14);
+  --accent-border: rgba(6, 182, 212, 0.35);
+}
+
+:root[data-accent="emerald"] {
+  --primary: #10b981;
+  --ring: #10b981;
+  --accent: rgba(16, 185, 129, 0.14);
+  --accent-border: rgba(16, 185, 129, 0.35);
+}
+
+:root[data-accent="violet"] {
+  --primary: #8b5cf6;
+  --ring: #8b5cf6;
+  --accent: rgba(139, 92, 246, 0.14);
+  --accent-border: rgba(139, 92, 246, 0.35);
+}
+
+:root[data-accent="rose"] {
+  --primary: #f43f5e;
+  --ring: #f43f5e;
+  --accent: rgba(244, 63, 94, 0.14);
+  --accent-border: rgba(244, 63, 94, 0.35);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-popover: var(--popover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-border: var(--accent-border);
+  --color-ring: var(--ring);
+  --color-surface-hover: var(--surface-hover);
+
+  --font-sans: "Onest Variable", "Segoe UI", system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+}

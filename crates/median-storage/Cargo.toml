@@ -6,3 +6,10 @@ license.workspace = true
 version.workspace = true
 
 [dependencies]
+median-domain.workspace = true
+median-protocol.workspace = true
+
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true

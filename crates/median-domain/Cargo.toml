@@ -6,3 +6,6 @@ license.workspace = true
 version.workspace = true
 
 [dependencies]
+specta.workspace = true
+serde.workspace = true
+thiserror.workspace = true

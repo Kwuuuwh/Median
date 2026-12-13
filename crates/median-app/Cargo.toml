@@ -6,10 +6,14 @@ license.workspace = true
 version.workspace = true
 
 [dependencies]
+median-domain.workspace = true
 median-protocol.workspace = true
+median-storage.workspace = true
+
 anyhow.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
+thiserror.workspace = true
 tracing-appender = "0.2"
 tracing-panic = "0.1"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }

@@ -4,12 +4,21 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 version.workspace = true
+default-run = "median-tauri"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
 median-app.workspace = true
-tracing.workspace = true
+median-domain.workspace = true
+median-protocol.workspace = true
+
+serde.workspace = true
 serde_json.workspace = true
+tracing.workspace = true
+anyhow.workspace = true
+specta.workspace = true
+specta-typescript.workspace = true
+tauri-specta.workspace = true
 tauri = { version = "2.13.0", features = [] }

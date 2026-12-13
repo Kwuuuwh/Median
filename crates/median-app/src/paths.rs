@@ -1,13 +1,12 @@
 use anyhow::{Context, Result};
+use directories::ProjectDirs;
 use std::fs;
 use std::path::PathBuf;
 
-use directories::ProjectDirs;
-
+#[derive(Clone)]
 pub struct AppPaths {
     pub root: PathBuf,
     pub logs: PathBuf,
-    pub replays: PathBuf,
     pub webview: PathBuf,
     pub storage: PathBuf,
 }
@@ -20,14 +19,12 @@ impl AppPaths {
         let root = proj.data_local_dir().to_path_buf();
         let paths = Self {
             logs: root.join("logs"),
-            replays: root.join("logs/replays"),
             webview: root.join("webview"),
             storage: root.join("storage"),
             root,
         };
 
         fs::create_dir_all(&paths.logs)?;
-        fs::create_dir_all(&paths.replays)?;
         fs::create_dir_all(&paths.webview)?;
         fs::create_dir_all(&paths.storage)?;
 

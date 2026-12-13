@@ -1,24 +1,60 @@
-use median_app::paths::AppPaths;
-use median_app::telemetry;
-use tauri::{WebviewUrl, WebviewWindowBuilder};
+pub mod commands;
+mod error;
+mod events;
+mod state;
 
-pub fn run() {
-    let paths = AppPaths::resolve().expect("failed to resolve Median directories");
-    let (_telemetry_guard, _replay) =
-        telemetry::init(&paths, env!("CARGO_PKG_VERSION")).expect("failed to init telemetry");
+use anyhow::{Context, Result};
+use median_app::{paths::AppPaths, settings::SettingsService, telemetry};
+use state::AppState;
+use tauri::{Manager, WebviewWindowBuilder};
 
-    tracing::info!(root = %&paths.root.display(), "median host initialized");
+pub fn run() -> Result<()> {
+    let paths = AppPaths::resolve()?;
+    let _telemetry_guard = telemetry::init(&paths)?;
+
+    tracing::info!(root = %paths.root.display(), "median host initialized");
+
+    let dev_channel = std::env::var("MEDIAN_DEV_CHANNEL").is_ok_and(|value| !value.is_empty());
+    let settings = SettingsService::new(&paths.storage, dev_channel);
+    settings.load().context("failed to load settings")?;
 
     let webview_dir = paths.webview.clone();
+    let app_state = AppState { settings };
+
+    let builder = commands::specta_builder();
+
+    #[cfg(debug_assertions)]
+    builder
+        .export(
+            specta_typescript::Typescript::default(),
+            concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../apps/window/src/shared/ipc/bindings.ts"
+            ),
+        )
+        .map_err(|error| anyhow::anyhow!("failed to export bindings: {error}"))?;
 
     tauri::Builder::default()
+        .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                .title("Median")
+            builder.mount_events(app);
+            app.manage(app_state);
+
+            let window_config = app
+                .config()
+                .app
+                .windows
+                .iter()
+                .find(|w| w.label == "main")
+                .expect("Окно 'main' не найдено в tauri.conf.json");
+
+            WebviewWindowBuilder::from_config(app, window_config)?
                 .data_directory(webview_dir)
                 .build()?;
+
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .run(tauri::generate_context!())?;
+
+    Ok(())
 }

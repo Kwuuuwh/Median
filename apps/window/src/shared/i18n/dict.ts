@@ -1,0 +1,83 @@
+const ru = {
+  "nav.inventory": "Инвентарь",
+  "nav.settings": "Настройки",
+
+  "settings.tabs.general": "Общие",
+  "settings.tabs.appearance": "Внешний вид",
+  "settings.section.general": "Общие",
+  "settings.section.updates": "Обновления",
+  "settings.section.audio": "Звук",
+  "settings.section.theme": "Тема",
+  "settings.language": "Язык",
+  "settings.languageHint": "Язык интерфейса приложения",
+  "settings.channel": "Канал обновлений",
+  "settings.channelHint": "Как часто приходят обновления приложения",
+  "settings.whisperSound": "Звук личных сообщений",
+  "settings.whisperSoundHint":
+    "Проигрывать звук, когда игрок пишет вам в личный чат",
+  "settings.volume": "Громкость",
+  "settings.volumeHint": "Громкость звука",
+  "settings.accent": "Акцент",
+  "settings.accentHint": "Цвет акцента",
+  "settings.surface": "Тема",
+  "settings.surfaceHint": "Оттенок фона",
+  "settings.surfaces.zinc": "Цинк",
+  "settings.surfaces.slate": "Сланец",
+  "settings.surfaces.void": "Пустота",
+  "settings.accents.amber": "Янтарь",
+  "settings.accents.gold": "Золото",
+  "settings.accents.cyan": "Циан",
+  "settings.accents.emerald": "Изумруд",
+  "settings.accents.violet": "Фиолет",
+  "settings.accents.rose": "Роза",
+
+  "errors.title": "Что-то пошло не так",
+  "errors.retry": "Повторить",
+  "errors.backHome": "На главную",
+  "errors.internal": "Внутренняя ошибка. Подробности в журнале приложения.",
+  "errors.settingsInvalid": "Такое значение настройки недопустимо.",
+};
+
+const en: typeof ru = {
+  "nav.inventory": "Inventory",
+  "nav.settings": "Settings",
+
+  "settings.tabs.general": "General",
+  "settings.tabs.appearance": "Appearance",
+  "settings.section.general": "General",
+  "settings.section.updates": "Updates",
+  "settings.section.audio": "Sound",
+  "settings.section.theme": "Theme",
+  "settings.language": "Language",
+  "settings.languageHint": "Application interface language",
+  "settings.channel": "Update channel",
+  "settings.channelHint": "How often app updates arrive",
+  "settings.whisperSound": "Whisper sound",
+  "settings.whisperSoundHint": "Play a sound when another player whispers you",
+  "settings.volume": "Volume",
+  "settings.volumeHint": "Whisper sound volume",
+  "settings.accent": "Accent color",
+  "settings.accentHint": "UI accent color",
+  "settings.surface": "Theme",
+  "settings.surfaceHint": "Background tone",
+  "settings.surfaces.zinc": "Zinc",
+  "settings.surfaces.slate": "Slate",
+  "settings.surfaces.void": "Void",
+  "settings.accents.amber": "Amber",
+  "settings.accents.gold": "Gold",
+  "settings.accents.cyan": "Cyan",
+  "settings.accents.emerald": "Emerald",
+  "settings.accents.violet": "Violet",
+  "settings.accents.rose": "Rose",
+
+  "errors.title": "Something went wrong",
+  "errors.retry": "Retry",
+  "errors.backHome": "Back home",
+  "errors.internal": "Internal error. See the app log for details.",
+  "errors.settingsInvalid": "This settings value is not allowed.",
+};
+
+export const dict = { ru, en };
+
+export type Locale = "ru" | "en";
+export type TranslationKey = keyof typeof ru;

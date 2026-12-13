@@ -1,7 +1,7 @@
 {
     "name": "median",
     "private": true,
-    "packageManager": "pnpm@11.29.0",
+    "packageManager": "pnpm@12.29.0",
     "scripts": {
         "dev": "pnpm --filter @median/window dev",
         "bindings": "cargo run --bin export-bindings",

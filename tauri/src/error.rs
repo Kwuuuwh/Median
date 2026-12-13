@@ -1,0 +1,62 @@
+use median_app::settings::SettingsServiceError;
+use serde::Serialize;
+use specta::Type;
+
+#[derive(Debug, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct IpcError {
+    pub code: IpcErrorCode,
+    pub message: String,
+    pub detail: Option<String>,
+    pub retryable: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum IpcErrorCode {
+    Internal,
+    SettingsInvalid,
+}
+
+impl IpcError {
+    pub fn internal(detail: impl Into<String>) -> Self {
+        Self {
+            code: IpcErrorCode::Internal,
+            message: "internal error".into(),
+            detail: Some(detail.into()),
+            retryable: true,
+        }
+    }
+
+    pub fn settings_invalid(message: impl Into<String>) -> Self {
+        Self {
+            code: IpcErrorCode::SettingsInvalid,
+            message: message.into(),
+            detail: None,
+            retryable: false,
+        }
+    }
+}
+
+impl std::fmt::Display for IpcError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.message)
+    }
+}
+
+impl std::error::Error for IpcError {}
+
+impl From<anyhow::Error> for IpcError {
+    fn from(error: anyhow::Error) -> Self {
+        Self::internal(error.to_string())
+    }
+}
+
+impl From<SettingsServiceError> for IpcError {
+    fn from(error: SettingsServiceError) -> Self {
+        match error {
+            SettingsServiceError::Io(error) => Self::internal(error.to_string()),
+            SettingsServiceError::Invalid(error) => Self::settings_invalid(error.to_string()),
+        }
+    }
+}
