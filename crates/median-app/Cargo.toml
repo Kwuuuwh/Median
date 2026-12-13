@@ -17,6 +17,7 @@ tracing.workspace = true
 thiserror.workspace = true
 blake3.workspace = true
 minisign-verify = "0.3.2"
+base64 = "0.22"
 zip = { version = "9.9", default-features = false, features = ["deflate"] }
 tracing-appender = "0.2"
 tracing-panic = "0.1"

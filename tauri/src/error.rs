@@ -16,6 +16,7 @@ pub struct IpcError {
 pub enum IpcErrorCode {
     Internal,
     SettingsInvalid,
+    Update,
 }
 
 impl IpcError {
@@ -57,6 +58,28 @@ impl From<SettingsServiceError> for IpcError {
         match error {
             SettingsServiceError::Io(error) => Self::internal(error.to_string()),
             SettingsServiceError::Invalid(error) => Self::settings_invalid(error.to_string()),
+        }
+    }
+}
+
+impl From<median_app::update::UpdateError> for IpcError {
+    fn from(error: median_app::update::UpdateError) -> Self {
+        use median_app::update::UpdateError;
+        let retryable = !matches!(
+            error,
+            UpdateError::DowngradeNotConfirmed(_)
+                | UpdateError::AlreadyCurrent(_)
+                | UpdateError::DevChannel
+                | UpdateError::UnsignedBuild
+                | UpdateError::BadSignature
+                | UpdateError::Integrity
+                | UpdateError::UnsafePath(_)
+        );
+        Self {
+            code: IpcErrorCode::Update,
+            message: error.to_string(),
+            detail: None,
+            retryable,
         }
     }
 }

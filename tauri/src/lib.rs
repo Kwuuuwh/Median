@@ -4,8 +4,10 @@ mod events;
 mod state;
 
 use anyhow::{Context, Result};
+use median_app::update::UpdateService;
 use median_app::{paths::AppPaths, settings::SettingsService, telemetry};
 use state::AppState;
+use std::sync::Arc;
 use tauri::{Manager, WebviewWindowBuilder};
 
 pub fn run() -> Result<()> {
@@ -19,14 +21,20 @@ pub fn run() -> Result<()> {
     settings.load().context("failed to load settings")?;
 
     let webview_dir = paths.webview.clone();
-    let app_state = AppState { settings };
+    let update = Arc::new(UpdateService::new(paths.clone()));
+    if let Some(pending) = update.recover() {
+        tracing::info!(r = pending.r, "unfinished update found, staging kept");
+    }
+    let app_state = AppState { settings, update };
 
     let builder = commands::specta_builder();
 
     #[cfg(debug_assertions)]
     builder
         .export(
-            specta_typescript::Typescript::default(),
+            // u64 размеров артефактов всегда < 2^53, number безопасен
+            specta_typescript::Typescript::default()
+                .bigint(specta_typescript::BigIntExportBehavior::Number),
             concat!(
                 env!("CARGO_MANIFEST_DIR"),
                 "/../apps/window/src/shared/ipc/bindings.ts"

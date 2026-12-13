@@ -5,6 +5,8 @@ use median_domain::update::{ReleaseManifest, UpdateDecision, update_decision};
 use median_game::download::{
     DownloadError, DownloadExpectation, DownloadProgress, blake3_hex, download, fetch,
 };
+use base64::engine::general_purpose::STANDARD as BASE64;
+use base64::Engine as _;
 use minisign_verify::{PublicKey, Signature};
 use std::fs;
 use std::io::BufReader;
@@ -279,7 +281,18 @@ fn fetch_manifest_url(channel: ReleaseChannel) -> String {
     }
 }
 
-fn verify_signature(data: &[u8], signature_b64: &str) -> Result<(), UpdateError> {
+// minisign-verify проверяет и глобальную подпись комментария, поэтому нужен весь .sig
+fn signature_text(raw: &str) -> Result<String, UpdateError> {
+    let trimmed = raw.trim();
+    // tauri signer пишет .sig как base64 поверх стандартного текста minisign
+    if trimmed.starts_with("untrusted comment:") {
+        return Ok(trimmed.to_string());
+    }
+    let decoded = BASE64.decode(trimmed).map_err(|_| UpdateError::BadSignature)?;
+    String::from_utf8(decoded).map_err(|_| UpdateError::BadSignature)
+}
+
+fn verify_signature(data: &[u8], signature_raw: &str) -> Result<(), UpdateError> {
     let pubkey_b64 = update_pubkey();
     if pubkey_b64.is_empty() {
         if cfg!(debug_assertions) {
@@ -291,14 +304,10 @@ fn verify_signature(data: &[u8], signature_b64: &str) -> Result<(), UpdateError>
         return Err(UpdateError::UnsignedBuild);
     }
     let key = PublicKey::from_base64(pubkey_b64).map_err(|_| UpdateError::UnsignedBuild)?;
-
-    let full_sig = format!(
-        "untrusted comment: signature\n{}\ntrusted comment: \n",
-        signature_b64.trim()
-    );
-    let signature = Signature::decode(&full_sig).map_err(|_| UpdateError::BadSignature)?;
-
-    key.verify(data, &signature, false)
+    let signature = Signature::decode(&signature_text(signature_raw)?)
+        .map_err(|_| UpdateError::BadSignature)?;
+    // true: принимаем и подписи tauri (ED, prehash), и классические minisign (Ed)
+    key.verify(data, &signature, true)
         .map_err(|_| UpdateError::BadSignature)
 }
 
@@ -307,7 +316,8 @@ mod tests {
     use super::*;
 
     const TEST_PUBKEY: &str = "RWTL+BiQlwwNobr5NXcGDdhuTjCdTxSsLY+1Ml0c/0+N8b9GjqxJz6Wp";
-    const TEST_SIGNATURE: &str = "RUTL+BiQlwwNoZFpBT+XMS847SMJRTDUyPAVUlohsZHmu00gwKNWnAqvzqLLlTugdYk1C0bqrrRu6X5wOTVNlsSqfj4L9pH1rwg=";
+    // .sig целиком, как его пишет `tauri signer sign` (base64 поверх текста minisign)
+    const TEST_SIG_FILE: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUTCtCaVFsd3dOb1pGcEJUK1hNUzg0N1NNSlJURFV5UEFWVWxvaHNaSG11MDBnd0tOV25BcXZ6cUxMbFR1Z2RZazFDMGJxcnJSdTZYNXdPVFZObHNTcWZqNEw5cEgxcndnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTMwMDQ5CWZpbGU6ZGF0YS5iaW4KeExoV1dveUU5L25wVGFUcXBYb0hoaG41S0lod0JYc3QzVGdWcHgwRVBxWlBEV3VJSjZRbHNtRHVtaDBqNlAxM3VzRUQ3NzVYc2NNVXpwZUNKaTg5Q1E9PQo=";
 
     fn test_paths(root: &Path) -> AppPaths {
         AppPaths {
@@ -336,15 +346,11 @@ mod tests {
     #[test]
     fn signature_accepts_signed_data() {
         let key = PublicKey::from_base64(TEST_PUBKEY).unwrap();
-        let full_sig = format!(
-            "untrusted comment: signature\n{}\ntrusted comment: \n",
-            TEST_SIGNATURE.trim()
-        );
-        let signature = Signature::decode(&full_sig).unwrap();
+        let signature = Signature::decode(&signature_text(TEST_SIG_FILE).unwrap()).unwrap();
 
-        key.verify(b"test data", &signature, false)
+        key.verify(b"test data", &signature, true)
             .expect("must verify");
-        key.verify(b"tampered data", &signature, false)
+        key.verify(b"tampered data", &signature, true)
             .expect_err("must fail");
     }
 

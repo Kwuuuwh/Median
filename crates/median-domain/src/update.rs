@@ -25,6 +25,7 @@ pub struct ReleaseArtifact {
     pub url: String,
     pub size: u64,
     pub blake3: String,
+    // полное содержимое .sig-файла, как его пишет tauri signer
     pub signature: String,
 }
 
