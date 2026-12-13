@@ -6,3 +6,8 @@ license.workspace = true
 version.workspace = true
 
 [dependencies]
+median-domain.workspace = true
+
+reqwest.workspace = true
+blake3.workspace = true
+thiserror.workspace = true
