@@ -5,6 +5,9 @@ rust-version.workspace = true
 license.workspace = true
 version.workspace = true
 
+[dev-dependencies]
+serde_json.workspace = true
+
 [dependencies]
 specta.workspace = true
 serde.workspace = true
