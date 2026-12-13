@@ -9,6 +9,8 @@ pub struct AppPaths {
     pub logs: PathBuf,
     pub webview: PathBuf,
     pub storage: PathBuf,
+    pub update: PathBuf,
+    pub collector: PathBuf,
 }
 
 impl AppPaths {
@@ -21,12 +23,16 @@ impl AppPaths {
             logs: root.join("logs"),
             webview: root.join("webview"),
             storage: root.join("storage"),
+            update: root.join("update"),
+            collector: root.join("collector"),
             root,
         };
 
         fs::create_dir_all(&paths.logs)?;
         fs::create_dir_all(&paths.webview)?;
         fs::create_dir_all(&paths.storage)?;
+        fs::create_dir_all(&paths.update)?;
+        fs::create_dir_all(&paths.collector)?;
 
         Ok(paths)
     }

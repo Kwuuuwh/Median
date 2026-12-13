@@ -9,11 +9,15 @@ version.workspace = true
 median-domain.workspace = true
 median-protocol.workspace = true
 median-storage.workspace = true
+median-game.workspace = true
 
 anyhow.workspace = true
 serde_json.workspace = true
 tracing.workspace = true
 thiserror.workspace = true
+blake3.workspace = true
+minisign-verify = "0.3.2"
+zip = { version = "9.9", default-features = false, features = ["deflate"] }
 tracing-appender = "0.2"
 tracing-panic = "0.1"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }
