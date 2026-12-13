@@ -4,3 +4,4 @@ node_modules/
 dist/
 routeTree.gen.ts
 bindings.ts
+temp.md
