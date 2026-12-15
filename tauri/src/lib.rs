@@ -2,6 +2,7 @@ pub mod commands;
 mod error;
 mod events;
 mod state;
+mod tray;
 mod windows;
 
 use anyhow::{Context, Result};
@@ -59,6 +60,8 @@ pub fn run() -> Result<()> {
             } else {
                 windows::main::create(app.handle(), &webview_dir)?;
             }
+
+            tray::init(app.handle())?;
 
             Ok(())
         })

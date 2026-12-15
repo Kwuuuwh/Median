@@ -14,6 +14,16 @@ pub fn create(app: &AppHandle, webview_dir: &Path) -> Result<WebviewWindow> {
     let window = WebviewWindowBuilder::from_config(app, config)?
         .data_directory(webview_dir.to_path_buf())
         .build()?;
+
+    let handle = app.clone();
+    window.on_window_event(move |event| {
+        if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+            api.prevent_close();
+            if let Some(current) = handle.get_webview_window("main") {
+                let _ = current.hide();
+            }
+        }
+    });
     Ok(window)
 }
 
