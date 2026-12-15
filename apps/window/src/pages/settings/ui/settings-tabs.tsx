@@ -1,10 +1,7 @@
-import type { TranslationKey } from '@/shared/i18n/dict';
-import { useT } from '@/shared/i18n/provider';
-import { cn } from '@/shared/lib/cn';
-import {
-  type SettingsTab,
-  useUiStore,
-} from '@/shared/store/ui-store';
+import type { TranslationKey } from "@/shared/i18n/dict";
+import { useT } from "@/shared/i18n/provider";
+import { cn } from "@/shared/lib/cn";
+import { type SettingsTab, useUiStore } from "@/shared/store/ui-store";
 
 const TABS: { value: SettingsTab; labelKey: TranslationKey }[] = [
   { value: "general", labelKey: "settings.tabs.general" },

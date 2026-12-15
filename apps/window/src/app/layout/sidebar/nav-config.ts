@@ -1,10 +1,6 @@
-import {
-  Backpack,
-  type LucideIcon,
-  Settings,
-} from 'lucide-react';
+import { Backpack, type LucideIcon, Settings } from "lucide-react";
 
-import type { TranslationKey } from '@/shared/i18n/dict';
+import type { TranslationKey } from "@/shared/i18n/dict";
 
 export interface NavItem {
   to: "/" | "/settings";
@@ -12,15 +8,10 @@ export interface NavItem {
   icon: LucideIcon;
 }
 
-export const mainNav: NavItem[] = [
-  { to: "/", labelKey: "nav.inventory", icon: Backpack },
-];
+export const mainNav: NavItem[] = [{ to: "/", labelKey: "nav.inventory", icon: Backpack }];
 
-export const footerNav: NavItem[] = [
-  { to: "/settings", labelKey: "nav.settings", icon: Settings },
-];
+export const footerNav: NavItem[] = [{ to: "/settings", labelKey: "nav.settings", icon: Settings }];
 
 export function pageTitleKey(pathname: string): TranslationKey | undefined {
-  return [...mainNav, ...footerNav].find((item) => item.to === pathname)
-    ?.labelKey;
+  return [...mainNav, ...footerNav].find((item) => item.to === pathname)?.labelKey;
 }

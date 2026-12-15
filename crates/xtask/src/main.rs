@@ -1,8 +1,10 @@
 mod file_guard;
 mod layers;
+mod manifest;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
+use std::path::PathBuf;
 
 #[derive(Parser)]
 #[command(name = "xtask", about = "Median workspace automation and guards")]
@@ -16,6 +18,18 @@ enum Commands {
     Layers,
     FileGuard,
     Ci,
+    ReleaseManifest {
+        #[arg(long)]
+        app: PathBuf,
+        #[arg(long)]
+        collector: PathBuf,
+        #[arg(long)]
+        channel: String,
+        #[arg(long)]
+        notes: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
@@ -29,6 +43,19 @@ fn main() -> Result<()> {
             file_guard::run()?;
             println!("ci: all static guards passed");
         }
+        Commands::ReleaseManifest {
+            app,
+            collector,
+            channel,
+            notes,
+            out,
+        } => manifest::run(manifest::ManifestInput {
+            app,
+            collector,
+            channel,
+            notes,
+            out,
+        })?,
     }
 
     Ok(())

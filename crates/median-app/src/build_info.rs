@@ -1,5 +1,7 @@
 use std::sync::OnceLock;
 
+const UPDATE_PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhCNjhENDc1QjIzRjg4NjQKUldSa2lEK3lkZFJvaTljMTNqNlFBaVhINVgrczM3Rk4yMS9Fa292cHVVdEl3MlBsNmI1MWJDaDIK";
+
 #[derive(Debug, Clone)]
 pub struct BuildInfo {
     pub r: u32,
@@ -23,12 +25,7 @@ pub fn build_info() -> &'static BuildInfo {
 }
 
 pub fn update_pubkey() -> &'static str {
-    static KEY: OnceLock<String> = OnceLock::new();
-    KEY.get_or_init(|| {
-        option_env!("MEDIAN_UPDATE_PUBKEY")
-            .unwrap_or_default()
-            .to_string()
-    })
+    UPDATE_PUBKEY
 }
 
 impl BuildInfo {

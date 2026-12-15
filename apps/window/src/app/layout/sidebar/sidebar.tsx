@@ -1,12 +1,9 @@
-import { cn } from '@/shared/lib/cn';
-import { useUiStore } from '@/shared/store/ui-store';
+import { cn } from "@/shared/lib/cn";
+import { useUiStore } from "@/shared/store/ui-store";
 
-import {
-  footerNav,
-  mainNav,
-} from './nav-config';
-import { SidebarHeader } from './sidebar-header';
-import { SidebarItem } from './sidebar-item';
+import { footerNav, mainNav } from "./nav-config";
+import { SidebarHeader } from "./sidebar-header";
+import { SidebarItem } from "./sidebar-item";
 
 export function Sidebar() {
   const collapsed = useUiStore((state) => state.sidebarCollapsed);

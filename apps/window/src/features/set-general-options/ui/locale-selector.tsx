@@ -1,9 +1,6 @@
-import {
-  useSettings,
-  useUpdateSettings,
-} from '@/entities/settings';
-import type { Language } from '@/shared/ipc/bindings';
-import { Segmented } from '@/shared/ui/segmented';
+import { useSettings, useUpdateSettings } from "@/entities/settings";
+import type { Language } from "@/shared/ipc/bindings";
+import { Segmented } from "@/shared/ui/segmented";
 
 const OPTIONS: { value: Language; label: string }[] = [
   { value: "ru", label: "Русский" },

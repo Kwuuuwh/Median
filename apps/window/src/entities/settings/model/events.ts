@@ -1,8 +1,7 @@
-import { useEffect } from 'react';
-
-import { queryKeys } from '@/shared/api/query-keys';
-import { events } from '@/shared/ipc/bindings';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { queryKeys } from "@/shared/api/query-keys";
+import { events } from "@/shared/ipc/bindings";
 
 export function useSettingsEvents(): void {
   const queryClient = useQueryClient();

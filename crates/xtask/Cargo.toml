@@ -7,6 +7,8 @@ version.workspace = true
 
 [dependencies]
 anyhow.workspace = true
+blake3.workspace = true
+serde_json.workspace = true
 cargo_metadata = "0.23"
 clap = { version = "4.6", features = ["derive"] }
 walkdir = "3.1"

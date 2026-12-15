@@ -1,1 +1,1 @@
-export { UpdateChannelSelector } from './ui/update-channel-selector';
+export { UpdateChannelSelector } from "./ui/update-channel-selector";

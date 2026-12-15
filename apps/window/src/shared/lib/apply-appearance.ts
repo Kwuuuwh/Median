@@ -1,4 +1,4 @@
-import type { AppSettings } from '@/shared/ipc/bindings';
+import type { AppSettings } from "@/shared/ipc/bindings";
 
 export function applyAppearance(settings: AppSettings): void {
   const root = document.documentElement;

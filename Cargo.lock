@@ -2191,8 +2191,10 @@ name = "median-game"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "flate2",
  "median-domain",
  "reqwest",
+ "serde_json",
  "thiserror 2.0.21",
 ]
 
@@ -5376,8 +5378,10 @@ name = "xtask"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "blake3",
  "cargo_metadata",
  "clap",
+ "serde_json",
  "walkdir 3.1.0",
 ]
 

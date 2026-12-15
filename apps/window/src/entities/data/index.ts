@@ -1,1 +1,1 @@
-export { dataInfoQuery, useDataVersion } from './model/queries';
+export { dataInfoQuery, useDataVersion } from "./model/queries";

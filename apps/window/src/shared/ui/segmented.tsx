@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from "react";
 
-import { cn } from '@/shared/lib/cn';
+import { cn } from "@/shared/lib/cn";
 
 export interface SegmentedOption<T> {
   value: T;
@@ -21,34 +21,41 @@ export function Segmented<T extends string | number>({
   options,
   disabled,
 }: Props<T>) {
+  const groupName = useId();
+
   return (
-    <div
+    <fieldset
+      disabled={disabled}
       className="inline-flex items-center gap-1 rounded-xl border border-border bg-card/60 p-1"
-      role="radiogroup"
     >
       {options.map((option) => {
-        const optionDisabled = disabled ?? option.disabled;
+        const optionDisabled = Boolean(disabled || option.disabled);
         const active = option.value === value;
+
         return (
-          <button
+          <label
             key={String(option.value)}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            disabled={optionDisabled}
-            onClick={() => onChange(option.value)}
             className={cn(
-              "rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors",
+              "cursor-pointer select-none rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors focus-within:ring-2 focus-within:ring-ring",
               active
                 ? "border-border bg-muted text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground",
               optionDisabled && "cursor-not-allowed opacity-40",
             )}
           >
+            <input
+              type="radio"
+              name={groupName}
+              value={String(option.value)}
+              checked={active}
+              disabled={optionDisabled}
+              onChange={() => onChange(option.value)}
+              className="sr-only"
+            />
             {option.label}
-          </button>
+          </label>
         );
       })}
-    </div>
+    </fieldset>
   );
 }

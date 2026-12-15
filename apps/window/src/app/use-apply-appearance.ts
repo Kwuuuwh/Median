@@ -1,7 +1,7 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect } from "react";
 
-import { useSettings } from '@/entities/settings';
-import { applyAppearance } from '@/shared/lib/apply-appearance';
+import { useSettings } from "@/entities/settings";
+import { applyAppearance } from "@/shared/lib/apply-appearance";
 
 export function useApplyAppearance(): void {
   const { data: snapshot } = useSettings();

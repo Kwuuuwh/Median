@@ -1,3 +1,4 @@
+use median_app::data::DataService;
 use median_app::paths::AppPaths;
 use median_app::settings::SettingsService;
 use median_app::update::UpdateService;
@@ -8,4 +9,5 @@ pub struct AppState {
     pub paths: AppPaths,
     pub settings: SettingsService,
     pub update: Arc<UpdateService>,
+    pub data: Arc<DataService>,
 }

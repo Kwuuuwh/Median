@@ -1,15 +1,7 @@
-import {
-  commands,
-  unwrap,
-} from '@/shared/api/ipc';
-import { queryKeys } from '@/shared/api/query-keys';
-import type { SettingsPatch } from '@/shared/ipc/bindings';
-import {
-  queryOptions,
-  useMutation,
-  useQueryClient,
-  useSuspenseQuery,
-} from '@tanstack/react-query';
+import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { commands, unwrap } from "@/shared/api/ipc";
+import { queryKeys } from "@/shared/api/query-keys";
+import type { SettingsPatch } from "@/shared/ipc/bindings";
 
 export const settingsQuery = queryOptions({
   queryKey: queryKeys.settings,
@@ -24,9 +16,7 @@ export function useSettings() {
 export function useUpdateSettings() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (patch: SettingsPatch) =>
-      unwrap(commands.updateSettings(patch)),
-    onSuccess: (snapshot) =>
-      queryClient.setQueryData(queryKeys.settings, snapshot),
+    mutationFn: (patch: SettingsPatch) => unwrap(commands.updateSettings(patch)),
+    onSuccess: (snapshot) => queryClient.setQueryData(queryKeys.settings, snapshot),
   });
 }

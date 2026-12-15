@@ -1,20 +1,20 @@
-import { useT } from '@/shared/i18n/provider';
-import { formatBytes } from '@/shared/lib/format';
-import { Button } from '@/shared/ui/button';
+import { useT } from "@/shared/i18n/provider";
+import { formatBytes } from "@/shared/lib/format";
+import { Button } from "@/shared/ui/button";
 
-import type { UpdateCheckState } from '../model/use-update-check';
+import type { UpdateCheckState } from "../model/use-update-check";
 
 export function UpdateCheck({ state }: { state: UpdateCheckState }) {
   const t = useT();
   const { phase, manifest, received, total, error } = state;
   const percent = total > 0 ? Math.min(100, Math.round((received / total) * 100)) : 0;
 
-  const status: Partial<Record<UpdateCheckState['phase'], string>> = {
-    checking: t('about.checking'),
-    upToDate: t('about.upToDate'),
-    downloading: t('about.downloading'),
-    installing: t('about.installing'),
-    failed: t('about.failed'),
+  const status: Partial<Record<UpdateCheckState["phase"], string>> = {
+    checking: t("about.checking"),
+    upToDate: t("about.upToDate"),
+    downloading: t("about.downloading"),
+    installing: t("about.installing"),
+    failed: t("about.failed"),
   };
 
   return (
@@ -24,21 +24,21 @@ export function UpdateCheck({ state }: { state: UpdateCheckState }) {
           size="sm"
           variant="outline"
           onClick={state.check}
-          disabled={phase === 'checking' || phase === 'downloading' || phase === 'installing'}
+          disabled={phase === "checking" || phase === "downloading" || phase === "installing"}
         >
-          {t('about.checkUpdates')}
+          {t("about.checkUpdates")}
         </Button>
         {status[phase] ? (
           <span className="text-xs text-muted-foreground">{status[phase]}</span>
         ) : null}
-        {phase === 'available' && manifest ? (
+        {phase === "available" && manifest ? (
           <Button size="sm" onClick={state.download}>
-            {t('about.download')} — r{manifest.r}
+            {t("about.download")} — r{manifest.r}
           </Button>
         ) : null}
       </div>
 
-      {phase === 'downloading' && total > 0 ? (
+      {phase === "downloading" && total > 0 ? (
         <div className="w-64">
           <div className="h-1 overflow-hidden rounded-full bg-surface-hover">
             <div
@@ -52,7 +52,7 @@ export function UpdateCheck({ state }: { state: UpdateCheckState }) {
         </div>
       ) : null}
 
-      {phase === 'failed' && error ? (
+      {phase === "failed" && error ? (
         <p className="max-w-md text-xs break-words text-destructive">{error}</p>
       ) : null}
     </div>

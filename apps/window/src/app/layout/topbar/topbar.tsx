@@ -1,7 +1,7 @@
-import { pageTitleKey } from '@/app/layout/sidebar/nav-config';
-import { TopbarIsland } from '@/app/layout/topbar/topbar-island';
-import { useT } from '@/shared/i18n/provider';
-import { useLocation } from '@tanstack/react-router';
+import { useLocation } from "@tanstack/react-router";
+import { pageTitleKey } from "@/app/layout/sidebar/nav-config";
+import { TopbarIsland } from "@/app/layout/topbar/topbar-island";
+import { useT } from "@/shared/i18n/provider";
 
 export function Topbar() {
   const t = useT();

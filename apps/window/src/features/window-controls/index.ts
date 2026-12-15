@@ -1,1 +1,1 @@
-export { WindowControls } from './ui/window-controls';
+export { WindowControls } from "./ui/window-controls";

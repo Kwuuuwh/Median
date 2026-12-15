@@ -16,7 +16,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use thiserror::Error;
 use zip::ZipArchive;
 
-const RELEASES_BASE_URL: &str = "https://raw.githubusercontent.com/Kwuuuwh/Median/releases";
+const RELEASES_BASE_URL: &str = "https://github.com/Kwuuuwh/Median/releases/download";
 
 #[derive(Debug, Error)]
 pub enum UpdateError {
@@ -281,10 +281,10 @@ fn fetch_manifest_url(channel: ReleaseChannel) -> String {
     }
 }
 
-// minisign-verify проверяет и глобальную подпись комментария, поэтому нужен весь .sig
+// minisign-verify needs the whole .sig text, comments included
 fn signature_text(raw: &str) -> Result<String, UpdateError> {
     let trimmed = raw.trim();
-    // tauri signer пишет .sig как base64 поверх стандартного текста minisign
+    // tauri signer writes the .sig base64-encoded around the standard minisign text
     if trimmed.starts_with("untrusted comment:") {
         return Ok(trimmed.to_string());
     }
@@ -308,7 +308,7 @@ fn verify_signature(data: &[u8], signature_raw: &str) -> Result<(), UpdateError>
     let key = PublicKey::from_base64(pubkey_b64).map_err(|_| UpdateError::UnsignedBuild)?;
     let signature = Signature::decode(&signature_text(signature_raw)?)
         .map_err(|_| UpdateError::BadSignature)?;
-    // true: принимаем и подписи tauri (ED, prehash), и классические minisign (Ed)
+    // true: accepts both tauri (ED, prehash) and classic minisign (Ed) signatures
     key.verify(data, &signature, true)
         .map_err(|_| UpdateError::BadSignature)
 }
@@ -318,7 +318,7 @@ mod tests {
     use super::*;
 
     const TEST_PUBKEY: &str = "RWTL+BiQlwwNobr5NXcGDdhuTjCdTxSsLY+1Ml0c/0+N8b9GjqxJz6Wp";
-    // .sig целиком, как его пишет `tauri signer sign` (base64 поверх текста minisign)
+    // full .sig as written by `tauri signer sign` (base64 over minisign text)
     const TEST_SIG_FILE: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUTCtCaVFsd3dOb1pGcEJUK1hNUzg0N1NNSlJURFV5UEFWVWxvaHNaSG11MDBnd0tOV25BcXZ6cUxMbFR1Z2RZazFDMGJxcnJSdTZYNXdPVFZObHNTcWZqNEw5cEgxcndnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MTMwMDQ5CWZpbGU6ZGF0YS5iaW4KeExoV1dveUU5L25wVGFUcXBYb0hoaG41S0lod0JYc3QzVGdWcHgwRVBxWlBEV3VJSjZRbHNtRHVtaDBqNlAxM3VzRUQ3NzVYc2NNVXpwZUNKaTg5Q1E9PQo=";
 
     fn test_paths(root: &Path) -> AppPaths {
@@ -329,6 +329,7 @@ mod tests {
             storage: root.join("storage"),
             update: root.join("update"),
             collector: root.join("collector"),
+            data: root.join("data"),
         }
     }
 

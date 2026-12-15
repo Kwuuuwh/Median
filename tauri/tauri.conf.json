@@ -7,7 +7,7 @@
     "beforeDevCommand": "cd apps/window && node node_modules/vite/bin/vite.js",
     "beforeBuildCommand": "pnpm build",
     "devUrl": "http://127.0.0.1:1421",
-    "frontendDist": "dist"
+    "frontendDist": "../crates/median-app/dist"
   },
   "app": {
     "windows": [
@@ -34,7 +34,7 @@
         "resizable": false,
         "maximizable": false,
         "minimizable": false,
-        "skipTaskbar": true,
+        "skipTaskbar": false,
         "decorations": false,
         "create": false
       }

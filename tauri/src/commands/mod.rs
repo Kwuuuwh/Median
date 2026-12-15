@@ -4,13 +4,18 @@ mod launcher;
 mod settings;
 mod update;
 
-use crate::events::{MainReady, SettingsChanged, UpdateFailed, UpdateProgress, UpdateStaged};
+use crate::events::{
+    DataFailed, DataInstalled, DataProgress, MainReady, SettingsChanged, UpdateFailed,
+    UpdateProgress, UpdateStaged,
+};
 use tauri_specta::{Builder, collect_commands, collect_events};
 
 pub fn specta_builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new()
         .commands(collect_commands![
             data::get_data_info,
+            data::check_data_update,
+            data::install_data_update,
             flags::get_flags,
             launcher::prepare_main,
             launcher::main_ready,
@@ -29,6 +34,9 @@ pub fn specta_builder() -> Builder<tauri::Wry> {
             MainReady,
             UpdateProgress,
             UpdateStaged,
-            UpdateFailed
+            UpdateFailed,
+            DataProgress,
+            DataInstalled,
+            DataFailed
         ])
 }

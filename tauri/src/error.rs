@@ -1,3 +1,4 @@
+use median_app::data::DataServiceError;
 use median_app::settings::SettingsServiceError;
 use serde::Serialize;
 use specta::Type;
@@ -17,6 +18,7 @@ pub enum IpcErrorCode {
     Internal,
     SettingsInvalid,
     Update,
+    Data,
 }
 
 impl IpcError {
@@ -80,6 +82,17 @@ impl From<median_app::update::UpdateError> for IpcError {
             message: error.to_string(),
             detail: None,
             retryable,
+        }
+    }
+}
+
+impl From<DataServiceError> for IpcError {
+    fn from(error: DataServiceError) -> Self {
+        Self {
+            code: IpcErrorCode::Data,
+            message: error.to_string(),
+            detail: None,
+            retryable: true,
         }
     }
 }

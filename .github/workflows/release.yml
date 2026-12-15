@@ -1,0 +1,94 @@
+name: Release
+
+on:
+  push:
+    branches: [stable, preview]
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Channel
+        required: true
+        type: choice
+        options: [stable, preview]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.MEDIAN_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.MEDIAN_SIGNING_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Resolve channel and build info
+        shell: bash
+        run: |
+          CHANNEL="${{ inputs.channel || github.ref_name }}"
+          echo "CHANNEL=$CHANNEL" >> "$GITHUB_ENV"
+          echo "MEDIAN_BUILD_R=$(git rev-list --count HEAD)" >> "$GITHUB_ENV"
+          echo "MEDIAN_BUILD_COMMIT=$(git rev-parse --short=9 HEAD)" >> "$GITHUB_ENV"
+          echo "MEDIAN_BUILD_AT=$(date +"%d.%m.%Y, %H:%M")" >> "$GITHUB_ENV"
+
+          PREV=$(git rev-parse "tags/$CHANNEL" 2>/dev/null || true)
+          if [ -n "$PREV" ]; then
+            git log --pretty=format:"- %s" "$PREV..HEAD" > notes.md
+          else
+            git log --pretty=format:"- %s" > notes.md
+          fi
+
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm --filter @median/window build
+      - run: cargo build --release -p median-tauri
+
+      - name: Collect artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/median-tauri.exe dist/Median.exe
+          Compress-Archive -Path apps/collector/* -DestinationPath dist/collector.zip -Force
+
+      - name: Sign artifacts
+        run: |
+          pnpm tauri signer sign dist/Median.exe
+          pnpm tauri signer sign dist/collector.zip
+
+      - name: Build manifest
+        run: cargo run -p xtask -- release-manifest --app dist/Median.exe --collector dist/collector.zip --channel "$env:CHANNEL" --notes notes.md --out dist/latest.json
+
+      - name: Checksums for humans
+        shell: pwsh
+        run: |
+          (Get-FileHash dist/Median.exe -Algorithm SHA256).Hash + "  Median.exe" | Out-File -Encoding ascii dist/sha256sums.txt
+          (Get-FileHash dist/collector.zip -Algorithm SHA256).Hash + "  collector.zip" | Out-File -Encoding ascii -Append dist/sha256sums.txt
+
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete "$CHANNEL" --yes --cleanup-tag --repo Kwuuuwh/Median || true
+          gh release create "$CHANNEL" \
+            dist/Median.exe dist/Median.exe.sig \
+            dist/collector.zip dist/collector.zip.sig \
+            dist/latest.json dist/sha256sums.txt \
+            --repo Kwuuuwh/Median \
+            --title "$CHANNEL r$MEDIAN_BUILD_R" \
+            --notes-file notes.md

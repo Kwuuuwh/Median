@@ -39,3 +39,4 @@ specta-typescript = "=0.0.9"
 tauri-specta = { version = "=2.0.0-rc.21", features = ["derive", "typescript"] }
 reqwest = { version = "0.13", features = ["rustls"] }
 blake3 = "1"
+flate2 = "1"

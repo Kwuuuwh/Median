@@ -1,5 +1,5 @@
-import { InventoryPage } from '@/pages/index/InventoryPage';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute } from "@tanstack/react-router";
+import { InventoryPage } from "@/pages/index/InventoryPage";
 
 export const Route = createFileRoute("/")({
   component: InventoryPage,

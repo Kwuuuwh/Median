@@ -10,20 +10,15 @@ function StepIcon({ state }: { state: "done" | "active" | "idle" }) {
     return <Check className="size-4 shrink-0 text-primary" />;
   }
   if (state === "active") {
-    return (
-      <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
-    );
+    return <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />;
   }
-  return (
-    <span className="size-4 shrink-0 rounded-full border border-muted-foreground/30" />
-  );
+  return <span className="size-4 shrink-0 rounded-full border border-muted-foreground/30" />;
 }
 
 export function StepsView({ gate }: { gate: GateState }) {
   const t = useT();
 
-  const current =
-    gate.phase === "checking" ? 0 : gate.phase === "downloading" ? 1 : 2;
+  const current = gate.phase === "checking" ? 0 : gate.phase === "downloading" ? 1 : 2;
   const labels = [
     t("launcher.step.check"),
     gate.manifest
@@ -36,20 +31,14 @@ export function StepsView({ gate }: { gate: GateState }) {
   );
 
   const percent =
-    gate.total > 0
-      ? Math.min(100, Math.round((gate.received / gate.total) * 100))
-      : 0;
+    gate.total > 0 ? Math.min(100, Math.round((gate.received / gate.total) * 100)) : 0;
 
   return (
     <ul className="space-y-3">
       {labels.map((label, index) => (
         <li key={label} className="flex items-center gap-3 text-sm">
           <StepIcon state={states[index]} />
-          <span
-            className={
-              states[index] === "idle" ? "text-muted-foreground" : undefined
-            }
-          >
+          <span className={states[index] === "idle" ? "text-muted-foreground" : undefined}>
             {label}
           </span>
         </li>
@@ -64,8 +53,7 @@ export function StepsView({ gate }: { gate: GateState }) {
             />
           </div>
           <p className="mt-1.5 text-xs text-muted-foreground">
-            {formatBytes(gate.received)} / {formatBytes(gate.total)} · {percent}
-            %
+            {formatBytes(gate.received)} / {formatBytes(gate.total)} · {percent}%
           </p>
         </li>
       ) : null}

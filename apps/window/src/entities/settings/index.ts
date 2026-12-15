@@ -1,5 +1,3 @@
-export { settingsQuery, useSettings, useUpdateSettings } from './model/queries';
-export { useSettingsEvents } from './model/events';
 export type {
   AccentColor,
   AppSettings,
@@ -7,4 +5,6 @@ export type {
   ReleaseChannel,
   SettingsSnapshot,
   SurfaceTheme,
-} from '@/shared/ipc/bindings';
+} from "@/shared/ipc/bindings";
+export { useSettingsEvents } from "./model/events";
+export { settingsQuery, useSettings, useUpdateSettings } from "./model/queries";

@@ -1,9 +1,4 @@
-import {
-  commands,
-  events,
-  type IpcError,
-  type Result,
-} from '@/shared/ipc/bindings';
+import { commands, events, type IpcError, type Result } from "@/shared/ipc/bindings";
 
 export class IpcRequestError extends Error {
   readonly error: IpcError;
@@ -22,10 +17,7 @@ function isIpcResult(value: unknown): value is Result<unknown, IpcError> {
     return false;
   }
   const status = (value as { status: unknown }).status;
-  return (
-    (status === "ok" && "data" in value) ||
-    (status === "error" && "error" in value)
-  );
+  return (status === "ok" && "data" in value) || (status === "error" && "error" in value);
 }
 
 export function unwrap<T>(request: Promise<Result<T, IpcError>>): Promise<T>;

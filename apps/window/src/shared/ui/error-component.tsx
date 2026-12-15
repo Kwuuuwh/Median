@@ -1,11 +1,7 @@
-import { useEffect } from 'react';
-
-import { useT } from '@/shared/i18n/provider';
-import { Button } from '@/shared/ui/button';
-import {
-  type ErrorComponentProps,
-  useRouter,
-} from '@tanstack/react-router';
+import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { useT } from "@/shared/i18n/provider";
+import { Button } from "@/shared/ui/button";
 
 export function RootErrorComponent({ error, reset }: ErrorComponentProps) {
   const t = useT();
@@ -33,10 +29,7 @@ export function RootErrorComponent({ error, reset }: ErrorComponentProps) {
         >
           {t("errors.retry")}
         </Button>
-        <Button
-          variant="ghost"
-          onClick={() => void router.navigate({ to: "/" })}
-        >
+        <Button variant="ghost" onClick={() => void router.navigate({ to: "/" })}>
           {t("errors.backHome")}
         </Button>
       </div>

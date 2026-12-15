@@ -1,8 +1,5 @@
-import {
-  useSettings,
-  useUpdateSettings,
-} from '@/entities/settings';
-import { Switch } from '@/shared/ui/switch';
+import { useSettings, useUpdateSettings } from "@/entities/settings";
+import { Switch } from "@/shared/ui/switch";
 
 export function WhisperSoundToggle() {
   const { data: snapshot } = useSettings();

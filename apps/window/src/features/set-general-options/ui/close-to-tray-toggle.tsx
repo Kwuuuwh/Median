@@ -1,5 +1,5 @@
-import { useSettings, useUpdateSettings } from '@/entities/settings';
-import { Switch } from '@/shared/ui/switch';
+import { useSettings, useUpdateSettings } from "@/entities/settings";
+import { Switch } from "@/shared/ui/switch";
 
 export function CloseToTrayToggle() {
   const { data: snapshot } = useSettings();

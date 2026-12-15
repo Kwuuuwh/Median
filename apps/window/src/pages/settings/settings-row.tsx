@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
 interface Props {
   title: string;
@@ -12,9 +12,7 @@ export function SettingsRow({ title, description, children }: Props) {
       <div className="flex min-w-55 flex-1 flex-col gap-0.5">
         <span className="text-[13px] font-medium text-foreground">{title}</span>
         {description && (
-          <span className="text-xs leading-relaxed text-muted-foreground">
-            {description}
-          </span>
+          <span className="text-xs leading-relaxed text-muted-foreground">{description}</span>
         )}
       </div>
       <div className="flex shrink-0 items-center">{children}</div>

@@ -1,17 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from "react";
 
-import { useSettings } from '@/entities/settings';
-import { commands, events, unwrap } from '@/shared/api/ipc';
-import type { ReleaseManifest } from '@/shared/ipc/bindings';
+import { useSettings } from "@/entities/settings";
+import { commands, events, unwrap } from "@/shared/api/ipc";
+import type { ReleaseManifest } from "@/shared/ipc/bindings";
 
 export type UpdateCheckPhase =
-  | 'idle'
-  | 'checking'
-  | 'upToDate'
-  | 'available'
-  | 'downloading'
-  | 'installing'
-  | 'failed';
+  "idle" | "checking" | "upToDate" | "available" | "downloading" | "installing" | "failed";
 
 export interface UpdateCheckState {
   phase: UpdateCheckPhase;
@@ -26,16 +20,16 @@ export interface UpdateCheckState {
 export function useUpdateCheck(): UpdateCheckState {
   const { data: snapshot } = useSettings();
   const channel = snapshot.effectiveChannel;
-  const [phase, setPhase] = useState<UpdateCheckPhase>('idle');
+  const [phase, setPhase] = useState<UpdateCheckPhase>("idle");
   const [manifest, setManifest] = useState<ReleaseManifest | null>(null);
   const [received, setReceived] = useState(0);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  function fail(error: unknown) {
-    setPhase('failed');
+  const fail = useCallback((error: unknown) => {
+    setPhase("failed");
     setError(error instanceof Error ? error.message : String(error));
-  }
+  }, []);
 
   useEffect(() => {
     const unlisteners: Array<() => void> = [];
@@ -43,14 +37,14 @@ export function useUpdateCheck(): UpdateCheckState {
     void (async () => {
       unlisteners.push(
         await events.updateProgress.listen((event) => {
-          setPhase('downloading');
+          setPhase("downloading");
           setReceived(event.payload.received);
           setTotal(event.payload.total);
         }),
       );
       unlisteners.push(
         await events.updateStaged.listen(() => {
-          setPhase('installing');
+          setPhase("installing");
           void unwrap(commands.applyUpdate()).catch((error) => fail(error));
         }),
       );
@@ -64,20 +58,20 @@ export function useUpdateCheck(): UpdateCheckState {
     return () => {
       unlisteners.forEach((unlisten) => void unlisten());
     };
-  }, []);
+  }, [fail]);
 
   async function check() {
-    setPhase('checking');
+    setPhase("checking");
     setError(null);
     try {
       const result = await unwrap(commands.checkUpdate(channel));
       if (!result.manifest) {
         setManifest(null);
-        setPhase('upToDate');
+        setPhase("upToDate");
         return;
       }
       setManifest(result.manifest);
-      setPhase('available');
+      setPhase("available");
     } catch (error) {
       fail(error);
     }
@@ -88,7 +82,7 @@ export function useUpdateCheck(): UpdateCheckState {
     try {
       // канал выбран пользователем — откат при смене канала разрешён
       await unwrap(commands.beginUpdate(channel, true));
-      setPhase('downloading');
+      setPhase("downloading");
     } catch (error) {
       fail(error);
     }

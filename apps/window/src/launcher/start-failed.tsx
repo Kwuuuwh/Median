@@ -20,9 +20,7 @@ export function StartFailed({
         <AlertTriangle className="size-4" />
         <span>{t("launcher.failed.title")}</span>
       </div>
-      <p className="text-sm break-words-word text-muted-foreground">
-        {message}
-      </p>
+      <p className="text-sm break-words-word text-muted-foreground">{message}</p>
       <div className="flex gap-2">
         <Button size="sm" onClick={onRetry}>
           {t("launcher.failed.retry")}

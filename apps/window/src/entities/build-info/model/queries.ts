@@ -1,6 +1,6 @@
-import { commands, unwrap } from '@/shared/api/ipc';
-import { queryKeys } from '@/shared/api/query-keys';
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { commands, unwrap } from "@/shared/api/ipc";
+import { queryKeys } from "@/shared/api/query-keys";
 
 export const buildInfoQuery = queryOptions({
   queryKey: queryKeys.buildInfo,

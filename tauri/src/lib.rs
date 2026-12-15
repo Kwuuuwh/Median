@@ -7,6 +7,7 @@ mod tray;
 mod windows;
 
 use anyhow::{Context, Result};
+use median_app::data::DataService;
 use median_app::update::UpdateService;
 use median_app::{paths::AppPaths, settings::SettingsService, telemetry};
 use state::AppState;
@@ -27,6 +28,7 @@ pub fn run() -> Result<()> {
     settings.load().context("failed to load settings")?;
 
     let update = Arc::new(UpdateService::new(paths.clone()));
+    let data = Arc::new(DataService::new(&paths));
     if let Some(pending) = update.recover() {
         tracing::info!(r = pending.r, "unfinished update found, staging kept");
     }
@@ -35,6 +37,7 @@ pub fn run() -> Result<()> {
         paths,
         settings,
         update,
+        data,
     };
 
     let builder = commands::specta_builder();
@@ -42,7 +45,7 @@ pub fn run() -> Result<()> {
     #[cfg(debug_assertions)]
     builder
         .export(
-            // u64 размеров артефактов всегда < 2^53, number безопасен
+            // artifact sizes stay below 2^53, safe as a TS number
             specta_typescript::Typescript::default()
                 .bigint(specta_typescript::BigIntExportBehavior::Number),
             concat!(

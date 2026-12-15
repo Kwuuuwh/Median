@@ -25,7 +25,7 @@ pub struct ReleaseArtifact {
     pub url: String,
     pub size: u64,
     pub blake3: String,
-    // полное содержимое .sig-файла, как его пишет tauri signer
+    // .sig file content as produced by tauri signer
     pub signature: String,
 }
 
@@ -83,7 +83,7 @@ mod tests {
     fn decision_compares_r_versions() {
         assert_eq!(update_decision(31, 34, false), UpdateDecision::Available);
         assert_eq!(update_decision(31, 31, false), UpdateDecision::UpToDate);
-        // откат без подтверждения выглядит как «актуально»
+        // a downgrade without confirmation looks like up-to-date
         assert_eq!(update_decision(34, 31, false), UpdateDecision::UpToDate);
         assert_eq!(update_decision(34, 31, true), UpdateDecision::Downgrade);
     }

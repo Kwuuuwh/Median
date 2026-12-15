@@ -4,7 +4,8 @@ import { StrictMode } from "react";
 
 import { createRoot } from "react-dom/client";
 
-import { I18nProvider, useT } from "@/shared/i18n/provider";
+import { WindowControls } from "@/features/window-controls";
+import { I18nProvider } from "@/shared/i18n/provider";
 
 import { StepsView } from "./progress";
 import { ReleaseNotes } from "./release-notes";
@@ -12,8 +13,6 @@ import { StartFailed } from "./start-failed";
 import { type GateState, useUpdateGate } from "./update-gate";
 
 function LauncherShell({ gate }: { gate: GateState }) {
-  const t = useT();
-
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       <header
@@ -21,11 +20,12 @@ function LauncherShell({ gate }: { gate: GateState }) {
         className="flex h-10 shrink-0 items-center justify-between px-4"
       >
         <span className="text-sm font-semibold tracking-wide">Median</span>
-        {gate.build ? (
-          <span className="text-xs text-muted-foreground">
-            {gate.build.display}
-          </span>
-        ) : null}
+        <div className="flex items-center gap-3">
+          {gate.build ? (
+            <span className="text-xs text-muted-foreground">{gate.build.display}</span>
+          ) : null}
+          <WindowControls variant="close" />
+        </div>
       </header>
 
       <main className="flex flex-1 flex-col justify-center px-6 pb-8">

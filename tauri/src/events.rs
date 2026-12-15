@@ -38,3 +38,20 @@ pub struct UpdateFailed {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
 pub struct MainReady;
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
+#[serde(rename_all = "camelCase")]
+pub struct DataProgress {
+    pub received: u64,
+    pub total: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
+pub struct DataInstalled {
+    pub version: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
+pub struct DataFailed {
+    pub message: String,
+}

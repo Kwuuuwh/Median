@@ -52,7 +52,11 @@ export function useUpdateGate(): GateState {
 
   const fail = useCallback((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
-    setGate((previous) => ({ ...previous, phase: "failed", error: message }));
+    setGate((previous) => ({
+      ...previous,
+      phase: "failed",
+      error: message,
+    }));
   }, []);
 
   const apply = useCallback(async () => {
@@ -69,7 +73,11 @@ export function useUpdateGate(): GateState {
   }, []);
 
   const run = useCallback(async () => {
-    setGate((previous) => ({ ...previous, phase: "checking", error: null }));
+    setGate((previous) => ({
+      ...previous,
+      phase: "checking",
+      error: null,
+    }));
     try {
       const snapshot = await commands.getSettings();
       const channel = snapshot.effectiveChannel;

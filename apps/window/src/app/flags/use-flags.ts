@@ -1,7 +1,7 @@
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { commands, unwrap } from "@/shared/api/ipc";
 import { queryKeys } from "@/shared/api/query-keys";
 import type { FeatureFlag } from "@/shared/ipc/bindings";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 
 export const flagsQuery = queryOptions({
   queryKey: queryKeys.flags,

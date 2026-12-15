@@ -1,10 +1,7 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-import {
-  useSettings,
-  useUpdateSettings,
-} from '@/entities/settings';
-import { Slider } from '@/shared/ui/slider';
+import { useSettings, useUpdateSettings } from "@/entities/settings";
+import { Slider } from "@/shared/ui/slider";
 
 export function WhisperVolumeSlider() {
   const { data: snapshot } = useSettings();
@@ -26,9 +23,7 @@ export function WhisperVolumeSlider() {
           update.mutate({ whisperVolume: volume });
         }}
       />
-      <span className="w-9 text-right font-mono text-xs text-muted-foreground">
-        {value}%
-      </span>
+      <span className="w-9 text-right font-mono text-xs text-muted-foreground">{value}%</span>
     </div>
   );
 }

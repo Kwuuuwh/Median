@@ -1,13 +1,11 @@
-import { useT } from '@/shared/i18n/provider';
-import { useUiStore } from '@/shared/store/ui-store';
+import { useUiStore } from "@/shared/store/ui-store";
 
-import { SettingsTabs } from './ui/settings-tabs';
-import { AboutTab } from './ui/tabs/about-tab';
-import { AppearanceTab } from './ui/tabs/appearance-tab';
-import { GeneralTab } from './ui/tabs/general-tab';
+import { SettingsTabs } from "./ui/settings-tabs";
+import { AboutTab } from "./ui/tabs/about-tab";
+import { AppearanceTab } from "./ui/tabs/appearance-tab";
+import { GeneralTab } from "./ui/tabs/general-tab";
 
 export function SettingsPage() {
-  const t = useT();
   const settingsTab = useUiStore((state) => state.settingsTab);
 
   return (
@@ -18,9 +16,9 @@ export function SettingsPage() {
 
       <div className="flex-1 overflow-y-auto pr-2 pb-10">
         <div className="flex max-w-4xl flex-col gap-6">
-          {settingsTab === 'general' ? (
+          {settingsTab === "general" ? (
             <GeneralTab />
-          ) : settingsTab === 'appearance' ? (
+          ) : settingsTab === "appearance" ? (
             <AppearanceTab />
           ) : (
             <AboutTab />

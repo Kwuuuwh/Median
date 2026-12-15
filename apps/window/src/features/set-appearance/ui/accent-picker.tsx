@@ -19,32 +19,33 @@ export function AccentPicker() {
   const selected = snapshot.settings.accent;
 
   return (
-    <div
-      className="flex items-center gap-2"
-      role="radiogroup"
-      aria-label={t("settings.accent")}
-    >
-      {ACCENTS.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          role="radio"
-          aria-checked={selected === item.id}
-          aria-label={t(`settings.accents.${item.id}`)}
-          onClick={() => update.mutate({ accent: item.id })}
-          className={cn(
-            "flex size-6 items-center justify-center rounded-full border transition-transform",
-            selected === item.id
-              ? "scale-110 border-foreground/80"
-              : "border-transparent opacity-50 hover:opacity-100",
-          )}
-        >
-          <span
-            className="size-3.5 rounded-full"
-            style={{ backgroundColor: item.hex }}
-          />
-        </button>
-      ))}
-    </div>
+    <fieldset className="flex items-center gap-2 border-0 p-0" aria-label={t("settings.accent")}>
+      {ACCENTS.map((item) => {
+        const isSelected = selected === item.id;
+
+        return (
+          <label
+            key={item.id}
+            aria-label={t(`settings.accents.${item.id}`)}
+            className={cn(
+              "flex size-6 cursor-pointer items-center justify-center rounded-full border transition-transform focus-within:ring-2 focus-within:ring-ring",
+              isSelected
+                ? "scale-110 border-foreground/80"
+                : "border-transparent opacity-50 hover:opacity-100",
+            )}
+          >
+            <input
+              type="radio"
+              name="accent"
+              value={item.id}
+              checked={isSelected}
+              onChange={() => update.mutate({ accent: item.id })}
+              className="sr-only"
+            />
+            <span className="size-3.5 rounded-full" style={{ backgroundColor: item.hex }} />
+          </label>
+        );
+      })}
+    </fieldset>
   );
 }

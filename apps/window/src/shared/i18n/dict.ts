@@ -14,8 +14,7 @@ const ru = {
   "settings.channel": "Канал обновлений",
   "settings.channelHint": "Как часто приходят обновления приложения",
   "settings.whisperSound": "Звук личных сообщений",
-  "settings.whisperSoundHint":
-    "Проигрывать звук, когда игрок пишет вам в личный чат",
+  "settings.whisperSoundHint": "Проигрывать звук, когда игрок пишет вам в личный чат",
   "settings.volume": "Громкость",
   "settings.volumeHint": "Громкость звука",
   "settings.accent": "Акцент",
@@ -57,6 +56,7 @@ const ru = {
   "errors.internal": "Внутренняя ошибка. Подробности в журнале приложения.",
   "errors.settingsInvalid": "Такое значение настройки недопустимо.",
   "errors.update": "Ошибка обновления",
+  "errors.data": "Ошибка загрузки данных",
 
   "launcher.step.check": "Проверяем обновления",
   "launcher.step.download": "Загружаем обновление",
@@ -125,6 +125,7 @@ const en: typeof ru = {
   "errors.internal": "Internal error. See the app log for details.",
   "errors.settingsInvalid": "This settings value is not allowed.",
   "errors.update": "Update error",
+  "errors.data": "Data download error",
 
   "launcher.step.check": "Checking for updates",
   "launcher.step.download": "Downloading update",

@@ -1,1 +1,1 @@
-export { buildInfoQuery, useBuildInfo } from './model/queries';
+export { buildInfoQuery, useBuildInfo } from "./model/queries";

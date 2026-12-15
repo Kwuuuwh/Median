@@ -11,6 +11,7 @@ pub struct AppPaths {
     pub storage: PathBuf,
     pub update: PathBuf,
     pub collector: PathBuf,
+    pub data: PathBuf,
 }
 
 impl AppPaths {
@@ -25,6 +26,7 @@ impl AppPaths {
             storage: root.join("storage"),
             update: root.join("update"),
             collector: root.join("collector"),
+            data: root.join("data"),
             root,
         };
 
@@ -33,6 +35,7 @@ impl AppPaths {
         fs::create_dir_all(&paths.storage)?;
         fs::create_dir_all(&paths.update)?;
         fs::create_dir_all(&paths.collector)?;
+        fs::create_dir_all(&paths.data)?;
 
         Ok(paths)
     }

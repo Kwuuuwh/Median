@@ -38,6 +38,7 @@ pub fn create_launcher(app: &AppHandle) -> Result<WebviewWindow> {
         return Ok(existing);
     }
     let window = build_from_config(app, LAUNCHER_LABEL)?;
+    tracing::info!("launcher window created");
     launcher::attach_lifecycle(app, &window);
     sync_registry(app, &window);
     Ok(window)

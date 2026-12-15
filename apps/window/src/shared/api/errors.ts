@@ -5,6 +5,7 @@ const codeToDictKey: Record<IpcErrorCode, TranslationKey> = {
   internal: "errors.internal",
   settingsInvalid: "errors.settingsInvalid",
   update: "errors.update",
+  data: "errors.data",
 };
 
 export function errorMessageKey(code: IpcErrorCode): TranslationKey {

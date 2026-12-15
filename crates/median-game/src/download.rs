@@ -1,3 +1,5 @@
+use std::io::Write;
+use std::path::Path;
 use std::time::Duration;
 use thiserror::Error;
 
@@ -8,6 +10,8 @@ const MAX_PREALLOC: u64 = 256 * 1024 * 1024;
 pub enum DownloadError {
     #[error("request failed: {0}")]
     Http(#[from] reqwest::Error),
+    #[error("io error: {0}")]
+    Io(#[from] std::io::Error),
     #[error("received {actual} bytes, expected {expected}")]
     SizeMismatch { actual: u64, expected: u64 },
     #[error("checksum mismatch: expected {expected}, got {actual}")]
@@ -80,15 +84,65 @@ pub async fn download(
         });
     }
 
-    let actual = blake3_hex(&buffer);
-    if actual != expected.blake3.to_lowercase() {
+    let actual = hasher.finalize();
+    if actual.to_hex().to_string() != expected.blake3.to_lowercase() {
         return Err(DownloadError::HashMismatch {
             expected: expected.blake3.clone(),
-            actual,
+            actual: actual.to_hex().to_string(),
         });
     }
 
     Ok(buffer)
+}
+
+pub async fn download_to_file(
+    url: &str,
+    expected: &DownloadExpectation,
+    destination: &Path,
+    mut on_progress: impl FnMut(DownloadProgress) + Send,
+) -> Result<(), DownloadError> {
+    let mut response = client()?.get(url).send().await?.error_for_status()?;
+
+    let part = destination.with_extension("part");
+    let mut file = std::fs::File::create(&part)?;
+    let mut hasher = blake3::Hasher::new();
+    let mut received = 0u64;
+    let mut reported = 0u64;
+
+    while let Some(chunk) = response.chunk().await? {
+        hasher.update(&chunk);
+        file.write_all(&chunk)?;
+        received += chunk.len() as u64;
+
+        if received - reported >= PROGRESS_STEP {
+            reported = received;
+            on_progress(DownloadProgress {
+                received,
+                total: expected.size,
+            });
+        }
+    }
+    file.flush()?;
+
+    if received != expected.size {
+        std::fs::remove_file(&part).ok();
+        return Err(DownloadError::SizeMismatch {
+            actual: received,
+            expected: expected.size,
+        });
+    }
+
+    let actual = hasher.finalize();
+    if actual.to_hex().to_string() != expected.blake3.to_lowercase() {
+        std::fs::remove_file(&part).ok();
+        return Err(DownloadError::HashMismatch {
+            expected: expected.blake3.clone(),
+            actual: actual.to_hex().to_string(),
+        });
+    }
+
+    std::fs::rename(&part, destination)?;
+    Ok(())
 }
 
 #[cfg(test)]

@@ -5,7 +5,7 @@ fn main() {
     let builder = commands::specta_builder();
     builder
         .export(
-            // u64 размеров артефактов всегда < 2^53, number безопасен
+            // artifact sizes stay below 2^53, safe as a TS number
             Typescript::default().bigint(BigIntExportBehavior::Number),
             concat!(
                 env!("CARGO_MANIFEST_DIR"),

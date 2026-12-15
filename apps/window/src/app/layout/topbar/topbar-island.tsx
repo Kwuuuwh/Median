@@ -1,4 +1,4 @@
-import { WindowControls } from '@/features/window-controls';
+import { WindowControls } from "@/features/window-controls";
 
 export function TopbarIsland() {
   return (

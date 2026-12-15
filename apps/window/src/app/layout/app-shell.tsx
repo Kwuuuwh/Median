@@ -1,9 +1,9 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
-import { Sidebar } from '@/app/layout/sidebar/sidebar';
-import { Topbar } from '@/app/layout/topbar/topbar';
-import { useApplyAppearance } from '@/app/use-apply-appearance';
-import { useSettingsEvents } from '@/entities/settings';
+import { Sidebar } from "@/app/layout/sidebar/sidebar";
+import { Topbar } from "@/app/layout/topbar/topbar";
+import { useApplyAppearance } from "@/app/use-apply-appearance";
+import { useSettingsEvents } from "@/entities/settings";
 
 export function AppShell({ children }: { children: ReactNode }) {
   useApplyAppearance();

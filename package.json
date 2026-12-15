@@ -4,6 +4,7 @@
     "packageManager": "pnpm@12.29.0",
     "scripts": {
         "dev": "pnpm --filter @median/window dev",
+        "build": "pnpm --filter @median/window build",
         "bindings": "cargo run --bin export-bindings",
         "ui:add": "pnpm dlx shadcn@latest add -c apps/window",
         "tauri": "tauri"
