@@ -36,6 +36,14 @@ const ru = {
   "errors.backHome": "На главную",
   "errors.internal": "Внутренняя ошибка. Подробности в журнале приложения.",
   "errors.settingsInvalid": "Такое значение настройки недопустимо.",
+
+  "launcher.step.check": "Проверяем обновления",
+  "launcher.step.download": "Загружаем обновление",
+  "launcher.step.install": "Устанавливаем обновление",
+  "launcher.whatsNew": "Что нового",
+  "launcher.failed.title": "Не удалось обновиться",
+  "launcher.failed.retry": "Повторить",
+  "launcher.failed.continue": "Продолжить без обновления",
 };
 
 const en: typeof ru = {
@@ -75,6 +83,14 @@ const en: typeof ru = {
   "errors.backHome": "Back home",
   "errors.internal": "Internal error. See the app log for details.",
   "errors.settingsInvalid": "This settings value is not allowed.",
+
+  "launcher.step.check": "Checking for updates",
+  "launcher.step.download": "Downloading update",
+  "launcher.step.install": "Installing update",
+  "launcher.whatsNew": "What's new",
+  "launcher.failed.title": "Update failed",
+  "launcher.failed.retry": "Retry",
+  "launcher.failed.continue": "Continue without updating",
 };
 
 export const dict = { ru, en };

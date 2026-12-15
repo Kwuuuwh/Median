@@ -35,3 +35,6 @@ pub struct UpdateStaged {
 pub struct UpdateFailed {
     pub message: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type, Event)]
+pub struct MainReady;

@@ -2,6 +2,7 @@ pub mod commands;
 mod error;
 mod events;
 mod state;
+mod windows;
 
 use anyhow::{Context, Result};
 use median_app::update::UpdateService;
@@ -25,7 +26,11 @@ pub fn run() -> Result<()> {
     if let Some(pending) = update.recover() {
         tracing::info!(r = pending.r, "unfinished update found, staging kept");
     }
-    let app_state = AppState { settings, update };
+    let app_state = AppState {
+        settings,
+        update,
+        paths,
+    };
 
     let builder = commands::specta_builder();
 
@@ -48,17 +53,12 @@ pub fn run() -> Result<()> {
             builder.mount_events(app);
             app.manage(app_state);
 
-            let window_config = app
-                .config()
-                .app
-                .windows
-                .iter()
-                .find(|w| w.label == "main")
-                .expect("Окно 'main' не найдено в tauri.conf.json");
-
-            WebviewWindowBuilder::from_config(app, window_config)?
-                .data_directory(webview_dir)
-                .build()?;
+            let use_launcher = !cfg!(debug_assertions) && !dev_channel;
+            if use_launcher {
+                windows::launcher::create(app.handle(), &webview_dir)?;
+            } else {
+                windows::main::create(app.handle(), &webview_dir)?;
+            }
 
             Ok(())
         })

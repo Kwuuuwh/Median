@@ -20,6 +20,20 @@
         "minHeight": 648,
         "center": true,
         "decorations": false,
+        "visible": false,
+        "create": false
+      },
+      {
+        "label": "launcher",
+        "title": "Median",
+        "width": 440,
+        "height": 300,
+        "center": true,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "skipTaskbar": true,
+        "decorations": false,
         "create": false
       }
     ],

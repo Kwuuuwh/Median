@@ -1,13 +1,15 @@
 import "@/style.css";
 
-import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
+
 import { createRoot } from "react-dom/client";
 
 import { AppProviders } from "@/app/providers";
 import { queryClient } from "@/app/router/query-client";
 import { routerMain } from "@/app/router/router-main";
 import { settingsQuery } from "@/entities/settings";
+import { commands } from "@/shared/api/ipc";
+import { RouterProvider } from "@tanstack/react-router";
 
 async function bootstrap(): Promise<void> {
   await queryClient
@@ -24,6 +26,12 @@ async function bootstrap(): Promise<void> {
       </AppProviders>
     </StrictMode>,
   );
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      void commands.mainReady();
+    });
+  });
 }
 
 void bootstrap();

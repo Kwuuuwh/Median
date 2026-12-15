@@ -3,7 +3,8 @@
   "identifier": "default",
   "description": "Default permissions for the main window.",
   "windows": [
-    "main"
+    "main",
+    "launcher"
   ],
   "permissions": [
     "core:default",
