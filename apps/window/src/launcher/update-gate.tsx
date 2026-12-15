@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { commands, events, unwrap } from "@/shared/api/ipc";
 import type { Locale } from "@/shared/i18n/dict";
@@ -16,7 +16,7 @@ export interface GateState {
   received: number;
   total: number;
   error: string | null;
-  retry: () => void;
+  retry: () => Promise<void>;
   continueWithoutUpdate: () => void;
 }
 
@@ -50,72 +50,72 @@ export function useUpdateGate(): GateState {
   const mainReadyRef = useRef(false);
   const [handoffSignal, setHandoffSignal] = useState(0);
 
+  const fail = useCallback((error: unknown) => {
+    const message = error instanceof Error ? error.message : String(error);
+    setGate((previous) => ({ ...previous, phase: "failed", error: message }));
+  }, []);
+
+  const apply = useCallback(async () => {
+    try {
+      await unwrap(commands.applyUpdate());
+    } catch (error) {
+      fail(error);
+    }
+  }, [fail]);
+
+  const handoff = useCallback(() => {
+    flowDoneRef.current = true;
+    setHandoffSignal((value) => value + 1);
+  }, []);
+
+  const run = useCallback(async () => {
+    setGate((previous) => ({ ...previous, phase: "checking", error: null }));
+    try {
+      const snapshot = await commands.getSettings();
+      const channel = snapshot.effectiveChannel;
+      const build = await commands.getBuildInfo();
+
+      setGate((previous) => ({
+        ...previous,
+        locale: snapshot.settings.language,
+        build,
+      }));
+
+      void commands.prepareMain().catch(() => undefined);
+
+      const pending = await unwrap(commands.getPendingUpdate());
+      if (pending) {
+        setGate((previous) => ({
+          ...previous,
+          manifest: pending,
+          phase: "installing",
+        }));
+        await apply();
+        return;
+      }
+
+      const check = await unwrap(commands.checkUpdate(channel));
+      if (!check.manifest) {
+        handoff();
+        return;
+      }
+
+      setGate((previous) => ({
+        ...previous,
+        manifest: check.manifest,
+        phase: "downloading",
+      }));
+      await unwrap(commands.beginUpdate(channel, true));
+    } catch (error) {
+      fail(error);
+    }
+  }, [apply, fail, handoff]);
+
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
 
     const unlisteners: Array<() => void> = [];
-
-    const fail = (error: unknown) => {
-      const message = error instanceof Error ? error.message : String(error);
-      setGate((previous) => ({ ...previous, phase: "failed", error: message }));
-    };
-
-    const apply = async () => {
-      try {
-        await unwrap(commands.applyUpdate());
-      } catch (error) {
-        fail(error);
-      }
-    };
-
-    const handoff = () => {
-      flowDoneRef.current = true;
-      setHandoffSignal((value) => value + 1);
-    };
-
-    const run = async () => {
-      setGate((previous) => ({ ...previous, phase: "checking", error: null }));
-      try {
-        const snapshot = await commands.getSettings();
-        const channel = snapshot.effectiveChannel;
-        const build = await commands.getBuildInfo();
-
-        setGate((previous) => ({
-          ...previous,
-          locale: snapshot.settings.language,
-          build,
-        }));
-
-        void commands.prepareMain().catch(() => undefined);
-
-        const pending = await unwrap(commands.getPendingUpdate());
-        if (pending) {
-          setGate((previous) => ({
-            ...previous,
-            manifest: pending,
-            phase: "installing",
-          }));
-          await apply();
-          return;
-        }
-
-        const check = await unwrap(commands.checkUpdate(channel));
-        if (!check.manifest) {
-          handoff();
-          return;
-        }
-
-        setGate((previous) => ({
-          ...previous,
-          manifest: check.manifest,
-          phase: "downloading",
-        }));
-        await unwrap(commands.beginUpdate(channel, true));
-      } catch (error) {
-        fail(error);
-      }
-    };
 
     void (async () => {
       unlisteners.push(
@@ -157,7 +157,7 @@ export function useUpdateGate(): GateState {
     return () => {
       unlisteners.forEach((unlisten) => void unlisten());
     };
-  }, []);
+  }, [run, apply, fail]);
 
   useEffect(() => {
     if (!handoffSignal || finishedRef.current) return;
@@ -176,24 +176,22 @@ export function useUpdateGate(): GateState {
     return () => clearTimeout(timer);
   }, [handoffSignal]);
 
-  const retry = () => {
+  const retry = useCallback(async () => {
     flowDoneRef.current = false;
     finishedRef.current = false;
-    void (async () => {
-      try {
-        const snapshot = await commands.getSettings();
-        setGate((previous) => ({
-          ...previous,
-          locale: snapshot.settings.language,
-        }));
-      } catch {}
-      await run();
-    })();
-  };
+    try {
+      const snapshot = await commands.getSettings();
+      setGate((previous) => ({
+        ...previous,
+        locale: snapshot.settings.language,
+      }));
+    } catch {}
+    await run();
+  }, [run]);
 
-  const continueWithoutUpdate = () => {
+  const continueWithoutUpdate = useCallback(() => {
     handoff();
-  };
+  }, [handoff]);
 
   return {
     ...gate,

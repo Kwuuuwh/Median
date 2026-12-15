@@ -22,3 +22,6 @@ specta.workspace = true
 specta-typescript.workspace = true
 tauri-specta.workspace = true
 tauri = { version = "2.13.0", features = ["tray-icon"] }
+tauri-plugin-window-system = "0.1.1"
+tauri-plugin-autostart = "2"
+dotenvy = "0.15"

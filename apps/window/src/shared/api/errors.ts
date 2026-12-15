@@ -1,9 +1,10 @@
-import type { TranslationKey } from '@/shared/i18n/dict';
-import type { IpcErrorCode } from '@/shared/ipc/bindings';
+import type { TranslationKey } from "@/shared/i18n/dict";
+import type { IpcErrorCode } from "@/shared/ipc/bindings";
 
 const codeToDictKey: Record<IpcErrorCode, TranslationKey> = {
   internal: "errors.internal",
   settingsInvalid: "errors.settingsInvalid",
+  update: "errors.update",
 };
 
 export function errorMessageKey(code: IpcErrorCode): TranslationKey {

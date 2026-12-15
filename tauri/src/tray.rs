@@ -1,7 +1,7 @@
 use crate::windows;
+use tauri::AppHandle;
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
-use tauri::{AppHandle, Manager};
 
 pub fn init(app: &AppHandle) -> tauri::Result<()> {
     let open = MenuItem::with_id(app, "open", "Открыть", true, None::<&str>)?;
@@ -17,7 +17,7 @@ pub fn init(app: &AppHandle) -> tauri::Result<()> {
 
     builder
         .on_menu_event(|app, event| match event.id().as_ref() {
-            "open" => windows::main::show(app),
+            "open" => windows::manager::show_main(app),
             "quit" => app.exit(0),
             _ => {}
         })

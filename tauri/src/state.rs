@@ -4,6 +4,7 @@ use median_app::update::UpdateService;
 use std::sync::Arc;
 
 pub struct AppState {
+    pub dev_mode: bool,
     pub paths: AppPaths,
     pub settings: SettingsService,
     pub update: Arc<UpdateService>,

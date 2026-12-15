@@ -1,12 +1,12 @@
 use crate::build_info::{build_info, update_pubkey};
 use crate::paths::AppPaths;
+use base64::Engine as _;
+use base64::engine::general_purpose::STANDARD as BASE64;
 use median_domain::settings::ReleaseChannel;
 use median_domain::update::{ReleaseManifest, UpdateDecision, update_decision};
 use median_game::download::{
     DownloadError, DownloadExpectation, DownloadProgress, blake3_hex, download, fetch,
 };
-use base64::engine::general_purpose::STANDARD as BASE64;
-use base64::Engine as _;
 use minisign_verify::{PublicKey, Signature};
 use std::fs;
 use std::io::BufReader;
@@ -288,7 +288,9 @@ fn signature_text(raw: &str) -> Result<String, UpdateError> {
     if trimmed.starts_with("untrusted comment:") {
         return Ok(trimmed.to_string());
     }
-    let decoded = BASE64.decode(trimmed).map_err(|_| UpdateError::BadSignature)?;
+    let decoded = BASE64
+        .decode(trimmed)
+        .map_err(|_| UpdateError::BadSignature)?;
     String::from_utf8(decoded).map_err(|_| UpdateError::BadSignature)
 }
 

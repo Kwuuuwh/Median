@@ -1,3 +1,4 @@
+pub mod autostart;
 pub mod commands;
 mod error;
 mod events;
@@ -10,27 +11,30 @@ use median_app::update::UpdateService;
 use median_app::{paths::AppPaths, settings::SettingsService, telemetry};
 use state::AppState;
 use std::sync::Arc;
-use tauri::{Manager, WebviewWindowBuilder};
+use tauri::Manager;
 
 pub fn run() -> Result<()> {
+    let _ = dotenvy::dotenv();
+
     let paths = AppPaths::resolve()?;
     let _telemetry_guard = telemetry::init(&paths)?;
 
     tracing::info!(root = %paths.root.display(), "median host initialized");
 
-    let dev_channel = std::env::var("MEDIAN_DEV_CHANNEL").is_ok_and(|value| !value.is_empty());
-    let settings = SettingsService::new(&paths.storage, dev_channel);
+    let dev_mode = cfg!(debug_assertions)
+        || std::env::var("MEDIAN_DEV_CHANNEL").is_ok_and(|value| !value.is_empty());
+    let settings = SettingsService::new(&paths.storage, dev_mode);
     settings.load().context("failed to load settings")?;
 
-    let webview_dir = paths.webview.clone();
     let update = Arc::new(UpdateService::new(paths.clone()));
     if let Some(pending) = update.recover() {
         tracing::info!(r = pending.r, "unfinished update found, staging kept");
     }
     let app_state = AppState {
+        dev_mode,
+        paths,
         settings,
         update,
-        paths,
     };
 
     let builder = commands::specta_builder();
@@ -49,18 +53,27 @@ pub fn run() -> Result<()> {
         .map_err(|error| anyhow::anyhow!("failed to export bindings: {error}"))?;
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_window_system::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec![]),
+        ))
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
             builder.mount_events(app);
             app.manage(app_state);
 
-            let use_launcher = !cfg!(debug_assertions) && !dev_channel;
-            if use_launcher {
-                windows::launcher::create(app.handle(), &webview_dir)?;
-            } else {
-                windows::main::create(app.handle(), &webview_dir)?;
+            if app
+                .state::<AppState>()
+                .settings
+                .snapshot()
+                .settings
+                .launch_on_startup
+            {
+                autostart::sync(app.handle(), true);
             }
 
+            windows::manager::bootstrap(app.handle())?;
             tray::init(app.handle())?;
 
             Ok(())

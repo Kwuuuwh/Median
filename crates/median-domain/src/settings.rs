@@ -59,6 +59,8 @@ pub struct AppSettings {
     pub channel: ReleaseChannel,
     pub whisper_sound: bool,
     pub whisper_volume: u8,
+    pub launch_on_startup: bool,
+    pub close_to_tray: bool,
 }
 
 impl Default for AppSettings {
@@ -70,6 +72,8 @@ impl Default for AppSettings {
             whisper_sound: true,
             whisper_volume: 80,
             channel: ReleaseChannel::Stable,
+            launch_on_startup: false,
+            close_to_tray: true,
         }
     }
 }
@@ -89,6 +93,10 @@ pub struct SettingsPatch {
     pub whisper_sound: Option<bool>,
     #[specta(optional)]
     pub whisper_volume: Option<u8>,
+    #[specta(optional)]
+    pub launch_on_startup: Option<bool>,
+    #[specta(optional)]
+    pub close_to_tray: Option<bool>,
 }
 
 #[derive(Debug, Error)]
@@ -128,6 +136,12 @@ impl AppSettings {
         }
         if let Some(whisper_volume) = patch.whisper_volume {
             self.whisper_volume = whisper_volume;
+        }
+        if let Some(launch_on_startup) = patch.launch_on_startup {
+            self.launch_on_startup = launch_on_startup;
+        }
+        if let Some(close_to_tray) = patch.close_to_tray {
+            self.close_to_tray = close_to_tray;
         }
         Ok(())
     }

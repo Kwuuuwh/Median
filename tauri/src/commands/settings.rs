@@ -1,3 +1,4 @@
+use crate::autostart;
 use crate::{error::IpcError, events::SettingsChanged, state::AppState};
 use median_domain::settings::SettingsPatch;
 use median_protocol::settings::SettingsSnapshot;
@@ -18,6 +19,7 @@ pub fn update_settings(
     patch: SettingsPatch,
 ) -> Result<SettingsSnapshot, IpcError> {
     let snapshot = state.settings.update(&patch)?;
+    autostart::sync(&app, snapshot.settings.launch_on_startup);
     if let Err(error) = (SettingsChanged {
         snapshot: snapshot.clone(),
     })

@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type SettingsTab = "general" | "appearance";
+export type SettingsTab = "general" | "appearance" | "about";
 
 interface UiState {
   sidebarCollapsed: boolean;

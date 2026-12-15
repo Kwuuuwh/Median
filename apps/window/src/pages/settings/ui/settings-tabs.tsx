@@ -9,6 +9,7 @@ import {
 const TABS: { value: SettingsTab; labelKey: TranslationKey }[] = [
   { value: "general", labelKey: "settings.tabs.general" },
   { value: "appearance", labelKey: "settings.tabs.appearance" },
+  { value: "about", labelKey: "settings.tabs.about" },
 ];
 
 export function SettingsTabs() {

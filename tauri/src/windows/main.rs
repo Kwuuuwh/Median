@@ -1,36 +1,26 @@
-use anyhow::Result;
-use std::path::Path;
-use tauri::{AppHandle, Manager, WebviewWindow, WebviewWindowBuilder};
+use crate::state::AppState;
+use crate::windows::manager;
+use tauri::{AppHandle, Manager, WebviewWindow, WindowEvent};
 
-pub fn create(app: &AppHandle, webview_dir: &Path) -> Result<WebviewWindow> {
-    let config = app
-        .config()
-        .app
-        .windows
-        .iter()
-        .find(|window| window.label == "main")
-        .expect("Окно 'main' не найдено в tauri.conf.json");
-
-    let window = WebviewWindowBuilder::from_config(app, config)?
-        .data_directory(webview_dir.to_path_buf())
-        .build()?;
-
+pub fn attach_lifecycle(app: &AppHandle, window: &WebviewWindow) {
     let handle = app.clone();
-    window.on_window_event(move |event| {
-        if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-            api.prevent_close();
-            if let Some(current) = handle.get_webview_window("main") {
-                let _ = current.hide();
+    window.on_window_event(move |event| match event {
+        WindowEvent::CloseRequested { api, .. } => {
+            manager::remember_geometry(&handle, manager::MAIN_LABEL);
+            let close_to_tray = handle
+                .try_state::<AppState>()
+                .map(|state| state.settings.snapshot().settings.close_to_tray)
+                .unwrap_or(true);
+            if close_to_tray {
+                api.prevent_close();
+                if let Some(current) = handle.get_webview_window(manager::MAIN_LABEL) {
+                    let _ = current.hide();
+                }
             }
         }
+        WindowEvent::Moved(_) | WindowEvent::Resized(_) => {
+            manager::remember_geometry(&handle, manager::MAIN_LABEL);
+        }
+        _ => {}
     });
-    Ok(window)
-}
-
-pub fn show(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
-        let _ = window.show();
-        let _ = window.unminimize();
-        let _ = window.set_focus();
-    }
 }

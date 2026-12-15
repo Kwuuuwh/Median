@@ -10,6 +10,7 @@ median-domain.workspace = true
 median-protocol.workspace = true
 median-storage.workspace = true
 median-game.workspace = true
+median-engine.workspace = true
 
 anyhow.workspace = true
 serde_json.workspace = true
